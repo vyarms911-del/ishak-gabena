@@ -1,12 +1,22 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { FaWindowClose } from 'react-icons/fa';
+import { ContextStorage } from '../store/ContextStore';
 
 function AddForm({ open }) {
+    const { addEvent } = useContext(ContextStorage);
     const [title, setTitle] = useState('');
     const [date, setDate] = useState('');
     const [time, setTime] = useState('');
     const [color, setColor] = useState('#000000');
-    const correct = color.length > 0;
+    const correct = title.trim().length > 0 && date.length > 0 && time.length > 0;
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        if (correct) {
+            addEvent({ title, date, time, color });
+            open(false);
+        }
+    };
 
     return (
         <div
@@ -35,6 +45,7 @@ function AddForm({ open }) {
                             </p>
                         </div>
                         <button
+                            type="button"
                             onClick={() => open(false)}
                             aria-label="Close"
                             className="rounded-full border border-[#e7ebe3] bg-white p-2.5 text-[#829087] transition hover:border-[#cbdacb] hover:bg-[#f4f7f2] hover:text-[#355743]"
@@ -42,7 +53,7 @@ function AddForm({ open }) {
                             <FaWindowClose aria-hidden="true" />
                         </button>
                     </div>
-                    <div className="relative space-y-5">
+                    <form onSubmit={handleSubmit} className="relative space-y-5">
                         <div className="space-y-2">
                             <label htmlFor="title" className="block text-sm font-medium text-[#526258]">
                                 Event name
@@ -99,12 +110,14 @@ function AddForm({ open }) {
                             />
                         </div>
                         <button
+                            type="submit"
                             disabled={!correct}
                             className="w-full rounded-xl bg-[#477b58] px-4 py-3 font-semibold text-white shadow-md shadow-[#477b58]/20 transition hover:-translate-y-0.5 hover:bg-[#3c6b4c] disabled:cursor-not-allowed disabled:opacity-50"
+                            onCilck={handleSubmit}
                         >
                             Add Event
                         </button>
-                    </div>
+                    </form>
                 </div>
             </section>
         </div>
